@@ -1,0 +1,29 @@
+# Builds eddy-test for Linux, Windows and macOS on every push, and on demand.
+# The programs appear under the run's "Artifacts" on GitHub.
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            file: eddy-test
+            name: eddy-test-linux-x86_64
+          - os: windows-latest
+            file: eddy-test.exe
+            name: eddy-test-windows-x86_64
+          - os: macos-latest
+            file: eddy-test
+            name: eddy-test-macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: target/release/${{ matrix.file }}
